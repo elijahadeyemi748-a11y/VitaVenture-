@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" class="dark" style="background-color:#090D12;color:#F1F5F3;">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>VitaVenture — Gamified AI Calorie Tracker</title>
+    <meta name="description" content="A gamified AI calorie, macro, micro, water, and step tracker featuring 35 evolving characters, a weight-loss personality quiz, USDA barcode scanning, photo/text meal analysis, and a seasonal holiday accessory shop." />
+    <meta property="og:title" content="VitaVenture — Gamified AI Calorie Tracker" />
+    <meta property="og:description" content="Level up one of 35 characters while tracking calories, macros, micronutrients, hydration, and steps with USDA barcodes and AI meal analysis." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#090E16" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="apple-mobile-web-app-title" content="VitaVenture" />
+    <meta property="og:image" content="/icon-512.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body class="bg-[#0A0E0C] text-[#F1F5F3] antialiased selection:bg-[#2EE58B]/25 selection:text-[#F1F5F3]" style="margin:0;background-color:#090D12;color:#F1F5F3;font-family:system-ui,-apple-system,sans-serif;">
+    <div id="root">
+      <div id="vv-boot-splash" style="min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:#090D12;color:#F1F5F3;">
+        <div style="width:44px;height:44px;border-radius:12px;background:rgba(46,229,139,0.14);border:1px solid rgba(46,229,139,0.35);display:flex;align-items:center;justify-content:center;font-weight:700;color:#2EE58B;font-size:18px;">V</div>
+        <p id="vv-boot-status" style="margin-top:14px;font-size:14px;color:#9BB0A5;">Loading VitaVenture...</p>
+        <button id="vv-boot-retry" type="button" onclick="window.location.reload()" style="display:none;margin-top:14px;padding:8px 16px;border-radius:10px;border:none;background:#2EE58B;color:#07110C;font-weight:600;font-size:13px;cursor:pointer;">Reload App</button>
+      </div>
+    </div>
+    <script>
+      window.addEventListener('error', function () {
+        var s = document.getElementById('vv-boot-status');
+        var b = document.getElementById('vv-boot-retry');
+        if (s && b) { s.textContent = 'Connection interrupted while loading modules.'; b.style.display = 'inline-block'; }
+      });
+      setTimeout(function () {
+        var s = document.getElementById('vv-boot-status');
+        var b = document.getElementById('vv-boot-retry');
+        if (s && b) { s.textContent = 'Taking longer than usual — tap to reload.'; b.style.display = 'inline-block'; }
+      }, 8000);
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

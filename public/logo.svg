@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="VitaVenture Logo">
+  <defs>
+    <radialGradient id="vvBgGlow" cx="50%" cy="54%" r="60%">
+      <stop offset="0%" stop-color="#132F23" />
+      <stop offset="66%" stop-color="#0B1612" />
+      <stop offset="100%" stop-color="#070B0E" />
+    </radialGradient>
+    <radialGradient id="vvAmberGlow" cx="50%" cy="58%" r="36%">
+      <stop offset="0%" stop-color="#FF9E1B" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#FF9E1B" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="vvBowl" x1="12%" y1="28%" x2="88%" y2="92%">
+      <stop offset="0%" stop-color="#5BFF9F" />
+      <stop offset="48%" stop-color="#2EE488" />
+      <stop offset="100%" stop-color="#0FA65B" />
+    </linearGradient>
+    <linearGradient id="vvRim" x1="6%" y1="10%" x2="94%" y2="35%">
+      <stop offset="0%" stop-color="#6BFFAC" />
+      <stop offset="50%" stop-color="#3CEF93" />
+      <stop offset="100%" stop-color="#1CD077" />
+    </linearGradient>
+    <linearGradient id="vvFoot" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#59FC9E" />
+      <stop offset="58%" stop-color="#2BDF85" />
+      <stop offset="100%" stop-color="#12AF64" />
+    </linearGradient>
+    <radialGradient id="vvGold" cx="50%" cy="68%" r="56%">
+      <stop offset="0%" stop-color="#FFE14D" />
+      <stop offset="48%" stop-color="#FFA31A" />
+      <stop offset="100%" stop-color="#FF6B08" />
+    </radialGradient>
+  </defs>
+
+  <rect x="0" y="0" width="128" height="128" rx="28" fill="url(#vvBgGlow)" />
+  <rect x="0" y="0" width="128" height="128" rx="28" fill="url(#vvAmberGlow)" />
+  <rect x="1.5" y="1.5" width="125" height="125" rx="26.5" fill="none" stroke="#2EE58B" stroke-opacity="0.22" stroke-width="2.5" />
+
+  <g fill="#F6BE3D">
+    <rect x="46.4" y="10.2" width="3.4" height="4.4" rx="0.6" />
+    <rect x="46.4" y="18.2" width="3.4" height="4.4" rx="0.6" />
+    <rect x="42.4" y="14.6" width="4.0" height="3.6" rx="0.6" />
+    <rect x="49.8" y="14.6" width="4.0" height="3.6" rx="0.6" />
+    <rect x="46.4" y="14.6" width="3.4" height="3.6" fill="#5A3912" />
+    <rect x="41.7" y="36.0" width="2.1" height="2.1" rx="0.4" />
+    <rect x="41.7" y="40.2" width="2.1" height="2.1" rx="0.4" />
+    <rect x="39.6" y="38.1" width="2.1" height="2.1" rx="0.4" />
+    <rect x="43.8" y="38.1" width="2.1" height="2.1" rx="0.4" />
+    <rect x="86.7" y="30.8" width="2.4" height="6.2" rx="0.6" />
+    <rect x="84.8" y="32.7" width="6.2" height="2.4" rx="0.6" />
+  </g>
+
+  <g shape-rendering="crispEdges">
+    <rect x="72.4" y="14.2" width="4.3" height="4.2" fill="#59F7A1" />
+    <rect x="76.7" y="14.2" width="4.3" height="4.2" fill="#9EFFD2" />
+    <rect x="63.8" y="18.4" width="8.6" height="4.2" fill="#52F59D" />
+    <rect x="72.4" y="18.4" width="4.3" height="4.2" fill="#3BE991" />
+    <rect x="76.7" y="18.4" width="4.3" height="4.2" fill="#52F59D" />
+    <rect x="59.5" y="22.6" width="12.9" height="4.2" fill="#47F298" />
+    <rect x="72.4" y="22.6" width="4.3" height="4.2" fill="#08140E" />
+    <rect x="76.7" y="22.6" width="4.3" height="4.2" fill="#3BE991" />
+    <rect x="55.2" y="26.8" width="12.9" height="4.2" fill="#43EE95" />
+    <rect x="68.1" y="26.8" width="4.3" height="4.2" fill="#0D5C34" />
+    <rect x="72.4" y="26.8" width="4.3" height="4.2" fill="#15844C" />
+    <rect x="76.7" y="26.8" width="4.3" height="4.2" fill="#32E48C" />
+    <rect x="55.2" y="31.0" width="4.3" height="4.2" fill="#3CEB92" />
+    <rect x="59.5" y="31.0" width="4.3" height="4.2" fill="#0B4C2B" />
+    <rect x="63.8" y="31.0" width="4.3" height="4.2" fill="#137D47" />
+    <rect x="68.1" y="31.0" width="12.9" height="4.2" fill="#2EE289" />
+    <rect x="55.2" y="35.2" width="4.3" height="4.2" fill="#33E68E" />
+    <rect x="59.5" y="35.2" width="4.3" height="4.2" fill="#0B4C2B" />
+    <rect x="63.8" y="35.2" width="4.3" height="4.2" fill="#106B3D" />
+    <rect x="68.1" y="35.2" width="8.6" height="4.2" fill="#28DB83" />
+    <rect x="55.2" y="39.4" width="4.3" height="4.2" fill="#2CE188" />
+    <rect x="59.5" y="39.4" width="4.3" height="4.2" fill="#0E5E35" />
+    <rect x="63.8" y="39.4" width="8.6" height="4.2" fill="#22D17A" />
+    <rect x="59.5" y="43.6" width="8.6" height="4.3" fill="#1DC975" />
+  </g>
+
+  <path d="M41.5 109 Q64 111.5 86.5 109 L88 114.5 Q87.5 118 82.5 118.5 Q64 120.2 45.5 118.5 Q40.5 118 40 114.5 Z" fill="url(#vvFoot)" />
+  <path d="M16.5 65 C16.5 93.5 36.5 106.5 64 106.5 C91.5 106.5 111.5 93.5 111.5 65 C102.5 74 85.5 79 64 79 C42.5 79 25.5 74 16.5 65 Z" fill="url(#vvBowl)" />
+  <ellipse cx="64" cy="64.5" rx="43" ry="12.8" fill="#030D08" />
+  <path d="M34 69 C44 55.5 84 55.5 94 69 C83 74.2 45 74.2 34 69 Z" fill="url(#vvGold)" />
+  <path d="M49.5 53.5 C29 55 16.5 59.5 16.5 65.5 C16.5 73.5 37.5 80 64 80 C90.5 80 111.5 73.5 111.5 65.5 C111.5 59.5 99 55 78.5 53.5 C92.5 55.8 103 59.5 103 64.5 C103 70 85.5 74.5 64 74.5 C42.5 74.5 25 70 25 64.5 C25 59.5 35.5 55.8 49.5 53.5 Z" fill="url(#vvRim)" />
+</svg>

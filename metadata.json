@@ -1,0 +1,6 @@
+{
+  "name": "VitaVenture",
+  "description": "A gamified AI calorie, macro, micro, water, and step tracker featuring 35 evolving characters, a weight-loss personality quiz, USDA barcode scanning, photo/text meal analysis, and a seasonal holiday accessory shop.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

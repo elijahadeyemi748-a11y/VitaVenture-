@@ -1,0 +1,178 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Private user account, personality quiz results, nutrition goals, RPG character progress, coins, inventory, equipped accessories, and achievements.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "unitSystem": { "type": "string", "enum": ["imperial", "metric"] },
+        "quizCompleted": { "type": "boolean" },
+        "characterId": { "type": "string", "minLength": 1, "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "characterXp": { "type": "object", "description": "Optional per-character XP totals keyed by characterId (up to 40 entries)." },
+        "xp": { "type": "number" },
+        "level": { "type": "number" },
+        "coins": { "type": "number" },
+        "totalCoinsEarned": { "type": "number" },
+        "streakDays": { "type": "number" },
+        "bestStreak": { "type": "number" },
+        "lastLogDate": { "type": "string", "maxLength": 10 },
+        "ownedAccessoryIds": { "type": "array", "description": "Up to 100 owned accessory IDs." },
+        "equipped": { "type": "object", "description": "Equipped accessory IDs for head, face, neck, prop, and aura slots." },
+        "unlockedAchievementIds": { "type": "array", "description": "Up to 100 unlocked achievement IDs." },
+        "stats": { "type": "object", "description": "Cumulative user statistics." },
+        "biometrics": { "type": "object", "description": "Biometric and personality quiz preferences." },
+        "targets": { "type": "object", "description": "Personalized calorie, macro, 24-micronutrient, water, and step targets." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "photoURL",
+        "unitSystem",
+        "quizCompleted",
+        "characterId",
+        "xp",
+        "level",
+        "coins",
+        "totalCoinsEarned",
+        "streakDays",
+        "bestStreak",
+        "lastLogDate",
+        "ownedAccessoryIds",
+        "equipped",
+        "unlockedAchievementIds",
+        "stats",
+        "biometrics",
+        "targets",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailyLog": {
+      "title": "Daily Log",
+      "description": "Compact daily rollup of water intake, steps, macro totals, and claimed daily goal rewards.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "waterMl": { "type": "number" },
+        "waterEvents": { "type": "array", "description": "Up to 30 recent hydration log entries for the day." },
+        "steps": { "type": "number" },
+        "caloriesBurnedSteps": { "type": "number" },
+        "caloriesIn": { "type": "number" },
+        "proteinG": { "type": "number" },
+        "carbsG": { "type": "number" },
+        "fatG": { "type": "number" },
+        "fiberG": { "type": "number" },
+        "goalRewardsClaimed": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "date",
+        "waterMl",
+        "waterEvents",
+        "steps",
+        "caloriesBurnedSteps",
+        "caloriesIn",
+        "proteinG",
+        "carbsG",
+        "fatG",
+        "fiberG",
+        "goalRewardsClaimed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FoodEntry": {
+      "title": "Food Entry",
+      "description": "Individual logged food item with complete macro and micronutrient profile.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "mealType": { "type": "string", "enum": ["breakfast", "lunch", "dinner", "snack"] },
+        "source": { "type": "string", "enum": ["ai_text", "ai_photo", "usda_search", "barcode", "manual"] },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "brand": { "type": "string", "maxLength": 120 },
+        "servingLabel": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "servingGrams": { "type": "number" },
+        "servings": { "type": "number" },
+        "barcode": { "type": "string", "maxLength": 40 },
+        "calories": { "type": "number" },
+        "proteinG": { "type": "number" },
+        "carbsG": { "type": "number" },
+        "fatG": { "type": "number" },
+        "fiberG": { "type": "number" },
+        "sugarG": { "type": "number" },
+        "saturatedFatG": { "type": "number" },
+        "cholesterolMg": { "type": "number" },
+        "micros": { "type": "object", "description": "24 tracked vitamins, minerals, and omega-3 fatty acids (legacy 11-key entries supported)." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "date",
+        "mealType",
+        "source",
+        "name",
+        "brand",
+        "servingLabel",
+        "servingGrams",
+        "servings",
+        "barcode",
+        "calories",
+        "proteinG",
+        "carbsG",
+        "fatG",
+        "fiberG",
+        "sugarG",
+        "saturatedFatG",
+        "cholesterolMg",
+        "micros",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WeightEntry": {
+      "title": "Weight Entry",
+      "description": "Body weight check-in record stored in kilograms and displayed in active unit system.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "weightKg": { "type": "number" },
+        "note": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "date", "weightKg", "note", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "Owner-only user profile document storing PII, goals, RPG state, and inventory."
+    },
+    "/users/{userId}/logs/{dateId}": {
+      "schema": { "$ref": "DailyLog" },
+      "description": "Daily rollup document for hydration, steps, macro totals, and reward claims."
+    },
+    "/users/{userId}/foodEntries/{entryId}": {
+      "schema": { "$ref": "FoodEntry" },
+      "description": "Individual logged food entries with complete macronutrients and micronutrients."
+    },
+    "/users/{userId}/weights/{entryId}": {
+      "schema": { "$ref": "WeightEntry" },
+      "description": "Historical body weight entries for progress tracking."
+    }
+  }
+}

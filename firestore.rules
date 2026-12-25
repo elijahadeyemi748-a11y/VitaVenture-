@@ -1,0 +1,303 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny all access
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Reusable Hardened Primitives ----
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function isValidDateId(id) {
+      return id is string && id.size() == 10 && id.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+    function isBoundedStringList(arr, maxSize) {
+      return arr is list && arr.size() <= maxSize && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 60));
+    }
+
+    // ---- Compact Validation Blueprints (comfortably under Firestore's 1,000-expression cap) ----
+    // Note: For a map m and N distinct keys K, (m.size() == N && m.keys().hasOnly(K))
+    // guarantees exact schema keys (all required, zero shadow fields) in a single check.
+
+    function isValidEquipped(eq) {
+      return eq is map
+        && eq.size() == 5
+        && eq.keys().hasOnly(['head', 'face', 'neck', 'prop', 'aura']);
+    }
+
+    function isValidStats(st) {
+      return st is map
+        && st.size() == 9
+        && st.keys().hasOnly([
+          'totalMealsLogged', 'totalBarcodeScans', 'totalAiAnalyses',
+          'totalSteps', 'totalWaterMl', 'daysHitCalorieGoal',
+          'daysHitProteinGoal', 'daysHitWaterGoal', 'daysHitStepGoal'
+        ]);
+    }
+
+    function isValidBiometrics(b) {
+      return b is map
+        && b.size() == 13
+        && b.keys().hasOnly([
+          'age', 'sex', 'heightCm', 'weightKg', 'targetWeightKg',
+          'activityLevel', 'paceKgPerWeek', 'primaryGoal', 'dietStyle',
+          'mainObstacle', 'mealTiming', 'stressLevel', 'accountability'
+        ])
+        && b.age is number && b.age >= 13 && b.age <= 120
+        && b.sex in ['male', 'female', 'other']
+        && b.heightCm is number && b.heightCm >= 100 && b.heightCm <= 260
+        && b.weightKg is number && b.weightKg >= 25 && b.weightKg <= 400;
+    }
+
+    function isValidTargets(t) {
+      return t is map
+        && t.size() >= 18
+        && t.size() <= 31
+        && t.keys().hasOnly([
+          'calories', 'proteinG', 'carbsG', 'fatG', 'fiberG', 'waterMl', 'steps',
+          'sodiumMg', 'potassiumMg', 'calciumMg', 'ironMg', 'vitaminAMcg',
+          'vitaminCMg', 'vitaminDMcg', 'vitaminEMg', 'vitaminKMcg',
+          'thiaminMg', 'riboflavinMg', 'niacinMg', 'pantothenicMg', 'vitaminB6Mg',
+          'folateMcg', 'vitaminB12Mcg', 'cholineMg',
+          'magnesiumMg', 'phosphorusMg', 'zincMg', 'copperMg', 'manganeseMg',
+          'seleniumMcg', 'omega3G'
+        ])
+        && t.calories is number && t.calories >= 800 && t.calories <= 10000
+        && t.proteinG is number && t.proteinG >= 20 && t.proteinG <= 600
+        && t.waterMl is number && t.waterMl >= 500 && t.waterMl <= 10000;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'photoURL', 'unitSystem', 'quizCompleted',
+          'characterId', 'characterXp', 'xp', 'level', 'coins', 'totalCoinsEarned',
+          'streakDays', 'bestStreak', 'lastLogDate', 'ownedAccessoryIds',
+          'equipped', 'unlockedAchievementIds', 'stats', 'biometrics', 'targets',
+          'createdAt', 'updatedAt'
+        ])
+        && (data.size() == 23 || (data.size() == 22 && !('characterXp' in data)))
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.email is string && data.email.size() <= 160
+        && data.photoURL is string && data.photoURL.size() <= 500
+        && data.unitSystem in ['imperial', 'metric']
+        && data.quizCompleted is bool
+        && data.characterId is string && data.characterId.size() >= 1 && data.characterId.size() <= 40
+        && (!('characterXp' in data) || (data.characterXp is map && data.characterXp.size() <= 40))
+        && data.xp is number && data.xp >= 0
+        && data.level is number && data.level >= 1 && data.level <= 100
+        && data.coins is number && data.coins >= 0
+        && data.totalCoinsEarned is number && data.totalCoinsEarned >= 0
+        && data.streakDays is number && data.streakDays >= 0
+        && data.bestStreak is number && data.bestStreak >= 0
+        && data.lastLogDate is string && data.lastLogDate.size() <= 10
+        && isBoundedStringList(data.ownedAccessoryIds, 100)
+        && isValidEquipped(data.equipped)
+        && isBoundedStringList(data.unlockedAchievementIds, 100)
+        && isValidStats(data.stats)
+        && isValidBiometrics(data.biometrics)
+        && isValidTargets(data.targets)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRewardsClaimed(r) {
+      return r is map
+        && r.size() == 4
+        && r.keys().hasOnly(['calories', 'protein', 'water', 'steps']);
+    }
+
+    function isValidDailyLog(data, userId, dateId) {
+      return data.size() == 14
+        && data.keys().hasOnly([
+          'ownerId', 'date', 'waterMl', 'waterEvents', 'steps',
+          'caloriesBurnedSteps', 'caloriesIn', 'proteinG', 'carbsG',
+          'fatG', 'fiberG', 'goalRewardsClaimed', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.date == dateId
+        && isValidDateId(data.date)
+        && data.waterMl is number && data.waterMl >= 0 && data.waterMl <= 25000
+        && data.waterEvents is list && data.waterEvents.size() <= 30
+        && data.steps is number && data.steps >= 0 && data.steps <= 200000
+        && data.caloriesBurnedSteps is number && data.caloriesBurnedSteps >= 0
+        && data.caloriesIn is number && data.caloriesIn >= 0
+        && data.proteinG is number && data.proteinG >= 0
+        && data.carbsG is number && data.carbsG >= 0
+        && data.fatG is number && data.fatG >= 0
+        && data.fiberG is number && data.fiberG >= 0
+        && isValidRewardsClaimed(data.goalRewardsClaimed)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMicros(m) {
+      return m is map
+        && m.size() >= 11
+        && m.size() <= 24
+        && m.keys().hasOnly([
+          'sodiumMg', 'potassiumMg', 'calciumMg', 'ironMg', 'vitaminAMcg',
+          'vitaminCMg', 'vitaminDMcg', 'vitaminEMg', 'vitaminKMcg',
+          'thiaminMg', 'riboflavinMg', 'niacinMg', 'pantothenicMg', 'vitaminB6Mg',
+          'folateMcg', 'vitaminB12Mcg', 'cholineMg',
+          'magnesiumMg', 'phosphorusMg', 'zincMg', 'copperMg', 'manganeseMg',
+          'seleniumMcg', 'omega3G'
+        ]);
+    }
+
+    function isValidFoodEntry(data, userId) {
+      return data.size() == 21
+        && data.keys().hasOnly([
+          'ownerId', 'date', 'mealType', 'source', 'name', 'brand',
+          'servingLabel', 'servingGrams', 'servings', 'barcode',
+          'calories', 'proteinG', 'carbsG', 'fatG', 'fiberG',
+          'sugarG', 'saturatedFatG', 'cholesterolMg', 'micros',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidDateId(data.date)
+        && data.mealType in ['breakfast', 'lunch', 'dinner', 'snack']
+        && data.source in ['ai_text', 'ai_photo', 'usda_search', 'barcode', 'manual']
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 160
+        && data.brand is string && data.brand.size() <= 120
+        && data.servingLabel is string && data.servingLabel.size() >= 1 && data.servingLabel.size() <= 80
+        && data.servingGrams is number && data.servingGrams >= 0 && data.servingGrams <= 10000
+        && data.servings is number && data.servings >= 0.01 && data.servings <= 100
+        && data.barcode is string && data.barcode.size() <= 40
+        && data.calories is number && data.calories >= 0 && data.calories <= 20000
+        && data.proteinG is number && data.proteinG >= 0 && data.proteinG <= 1000
+        && data.carbsG is number && data.carbsG >= 0 && data.carbsG <= 2000
+        && data.fatG is number && data.fatG >= 0 && data.fatG <= 1000
+        && data.fiberG is number && data.fiberG >= 0 && data.fiberG <= 500
+        && data.sugarG is number && data.sugarG >= 0 && data.sugarG <= 1000
+        && data.saturatedFatG is number && data.saturatedFatG >= 0 && data.saturatedFatG <= 500
+        && data.cholesterolMg is number && data.cholesterolMg >= 0 && data.cholesterolMg <= 5000
+        && isValidMicros(data.micros)
+        && (data.createdAt == request.time || data.createdAt is timestamp)
+        && (data.updatedAt == request.time || data.updatedAt is timestamp);
+    }
+
+    function isValidWeightEntry(data, userId) {
+      return data.size() == 6
+        && data.keys().hasOnly(['ownerId', 'date', 'weightKg', 'note', 'createdAt', 'updatedAt'])
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidDateId(data.date)
+        && data.weightKg is number && data.weightKg >= 20 && data.weightKg <= 400
+        && data.note is string && data.note.size() <= 200
+        && (data.createdAt == request.time || data.createdAt is timestamp)
+        && (data.updatedAt == request.time || data.updatedAt is timestamp);
+    }
+
+    // ---- Collection Rules (Owner-Only PII Isolation) ----
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'photoURL', 'unitSystem', 'quizCompleted',
+          'characterId', 'characterXp', 'xp', 'level', 'coins', 'totalCoinsEarned',
+          'streakDays', 'bestStreak', 'lastLogDate', 'ownedAccessoryIds',
+          'equipped', 'unlockedAchievementIds', 'stats', 'biometrics',
+          'targets', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      // Daily Logs Subcollection
+      match /logs/{dateId} {
+        allow get: if isValidId(userId) && isValidDateId(dateId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId);
+        allow create: if isValidId(userId)
+          && isValidDateId(dateId)
+          && isOwner(userId)
+          && isValidDailyLog(incoming(), userId, dateId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidDateId(dateId)
+          && isOwner(userId)
+          && isValidDailyLog(incoming(), userId, dateId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().date == existing().date
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'waterMl', 'waterEvents', 'steps', 'caloriesBurnedSteps',
+            'caloriesIn', 'proteinG', 'carbsG', 'fatG', 'fiberG',
+            'goalRewardsClaimed', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidDateId(dateId) && isOwner(userId);
+      }
+
+      // Food Entries Subcollection
+      match /foodEntries/{entryId} {
+        allow get: if isValidId(userId) && isValidId(entryId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId);
+        allow create: if isValidId(userId)
+          && isValidId(entryId)
+          && isOwner(userId)
+          && isValidFoodEntry(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(entryId)
+          && isOwner(userId)
+          && isValidFoodEntry(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'date', 'mealType', 'name', 'brand', 'servingLabel',
+            'servingGrams', 'servings', 'calories', 'proteinG',
+            'carbsG', 'fatG', 'fiberG', 'sugarG', 'saturatedFatG',
+            'cholesterolMg', 'micros', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(entryId) && isOwner(userId);
+      }
+
+      // Weight Entries Subcollection
+      match /weights/{entryId} {
+        allow get: if isValidId(userId) && isValidId(entryId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId);
+        allow create: if isValidId(userId)
+          && isValidId(entryId)
+          && isOwner(userId)
+          && isValidWeightEntry(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(entryId)
+          && isOwner(userId)
+          && isValidWeightEntry(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'date', 'weightKg', 'note', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(entryId) && isOwner(userId);
+      }
+    }
+  }
+}

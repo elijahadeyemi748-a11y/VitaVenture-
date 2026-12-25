@@ -1,0 +1,268 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-canvas: #090D12;
+  --color-surface: #0E151E;
+  --color-surface-elevated: #141D29;
+  --color-border-subtle: rgba(215, 230, 250, 0.085);
+  --color-border-strong: rgba(215, 230, 250, 0.16);
+  --color-emerald-accent: #2EE58B;
+  --color-emerald-dim: #15804D;
+  --color-amber-accent: #F5A623;
+  --color-amber-dim: #8C5B0A;
+  --color-ink-primary: #F1F5F9;
+  --color-ink-secondary: #9CB0C4;
+  --color-ink-muted: #6C8197;
+}
+
+@layer base {
+  html {
+    background-color: #090D12;
+    color: #F1F5F9;
+    font-family: var(--font-sans);
+    color-scheme: dark;
+    /* Fully zoomed-out responsive scale across desktop, tablet, and phone */
+    font-size: 12.5px;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+    touch-action: manipulation;
+    overscroll-behavior: none;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Tablet zoomed-out scale */
+  @media (max-width: 1023px) {
+    html {
+      font-size: 11px;
+    }
+  }
+
+  /* Phone fully zoomed-out scale so cards, buttons, and modals fit cleanly */
+  @media (max-width: 639px) {
+    html {
+      font-size: 9px;
+    }
+  }
+
+  body, #root {
+    background-color: #090D12;
+    color: #F1F5F9;
+    letter-spacing: 0.005em;
+    min-height: 100vh;
+    min-height: 100dvh;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+    touch-action: manipulation;
+    overscroll-behavior: none;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-image:
+      radial-gradient(ellipse 70% 55% at 50% 0%, rgba(56, 139, 253, 0.085), transparent 68%),
+      radial-gradient(ellipse 55% 45% at 10% 8%, rgba(46, 229, 139, 0.05), transparent 65%),
+      radial-gradient(ellipse 55% 45% at 90% 10%, rgba(56, 189, 248, 0.08), transparent 65%),
+      radial-gradient(ellipse 50% 45% at 80% 90%, rgba(129, 140, 248, 0.06), transparent 65%),
+      radial-gradient(ellipse 45% 40% at 15% 88%, rgba(245, 166, 35, 0.04), transparent 65%);
+    background-attachment: fixed;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button, a, select, input, textarea {
+    outline-color: #2EE58B;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  input, select, textarea {
+    color-scheme: dark;
+    caret-color: #2EE58B;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: rgba(46, 229, 139, 0.75);
+    box-shadow: 0 0 0 2px rgba(46, 229, 139, 0.16);
+  }
+
+  /* Keep browser autofill readable on dark surfaces */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill {
+    -webkit-text-fill-color: #F1F5F3;
+    -webkit-box-shadow: 0 0 0 1000px #0A0E0C inset;
+    transition: background-color 9999s ease-in-out 0s;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Custom sleek dark scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0A0E0C;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(241, 245, 243, 0.14);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(46, 229, 139, 0.35);
+}
+
+/* Subtle keyframes for avatar idle & holiday auras (compositor-only, smooth!) */
+@keyframes floatSlow {
+  0%, 100% { transform: translate3d(0, 0px, 0); }
+  50% { transform: translate3d(0, -3px, 0); }
+}
+
+@keyframes auraPulse {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.03); }
+}
+
+@keyframes fallParticle {
+  0% { transform: translate3d(0, -10px, 0) rotate(0deg); opacity: 0; }
+  15% { opacity: 0.9; }
+  85% { opacity: 0.9; }
+  100% { transform: translate3d(0, 20px, 0) rotate(180deg); opacity: 0; }
+}
+
+@keyframes shurikenSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.animate-float-slow {
+  animation: floatSlow 4.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  will-change: transform;
+}
+
+.animate-aura-pulse {
+  animation: auraPulse 3.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-fall-particle {
+  animation: fallParticle 3.6s linear infinite;
+  will-change: transform, opacity;
+}
+
+.animate-shuriken-spin {
+  animation: shurikenSpin 2.6s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-aura-pulse,
+  .animate-fall-particle,
+  .animate-shuriken-spin {
+    animation: none;
+  }
+}
+
+/* Style html5-qrcode scanner container cleanly in dark mode */
+#nutriquest-barcode-reader {
+  border: none !important;
+  background: #0A0E0C !important;
+}
+#nutriquest-barcode-reader video {
+  border-radius: 12px !important;
+  object-fit: cover !important;
+}
+
+/* Tactile dark-mode range sliders for weight pace & macro % scales */
+.vv-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 9999px;
+  outline: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.vv-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: var(--vv-thumb, #2EE58B);
+  border: 3px solid #0A0E0C;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25), 0 2px 8px rgba(0, 0, 0, 0.5);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.vv-slider::-webkit-slider-thumb:hover,
+.vv-slider:focus-visible::-webkit-slider-thumb {
+  transform: scale(1.1);
+  box-shadow: 0 0 0 4px var(--vv-glow, rgba(46, 229, 139, 0.22)), 0 2px 10px rgba(0, 0, 0, 0.55);
+}
+
+.vv-slider:active::-webkit-slider-thumb {
+  transform: scale(1.16);
+}
+
+.vv-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: var(--vv-thumb, #2EE58B);
+  border: 3px solid #0A0E0C;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25), 0 2px 8px rgba(0, 0, 0, 0.5);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.vv-slider:focus-visible {
+  box-shadow: none;
+}
+
+.vv-slider-emerald {
+  --vv-thumb: #2EE58B;
+  --vv-glow: rgba(46, 229, 139, 0.24);
+}
+
+.vv-slider-sky {
+  --vv-thumb: #38BDF8;
+  --vv-glow: rgba(56, 189, 248, 0.24);
+}
+
+.vv-slider-amber {
+  --vv-thumb: #F5A623;
+  --vv-glow: rgba(245, 166, 35, 0.24);
+}
+
+.vv-slider-rose {
+  --vv-thumb: #FB7185;
+  --vv-glow: rgba(251, 113, 133, 0.24);
+}
+
